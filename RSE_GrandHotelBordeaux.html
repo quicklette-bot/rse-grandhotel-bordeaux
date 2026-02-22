@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RSE — InterContinental Bordeaux · Le Grand Hôtel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F6F3EE; font-family: Georgia, serif; }
+  @keyframes fu { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  .anim { animation: fu .45s ease both; }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-thumb { background: #C9A96E; border-radius: 3px; }
+  ul { list-style: disc; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+const C = {
+  gold: "#C9A96E", darkGold: "#8B6914", navy: "#1A2B3C", darkNavy: "#0D1820",
+  green: "#2D6A4F", lightGreen: "#D8F3DC", darkGreen: "#1B4332",
+  blue: "#2C5F8A", lightBlue: "#E8F2FA",
+  teal: "#1B6B72", lightTeal: "#E0F4F5",
+  amber: "#B5651D", lightAmber: "#FEF3E2",
+  warmGray: "#F6F3EE", white: "#FFFFFF",
+  muted: "#666666", mid: "#444444",
+};
+
+function AnimNum({ val }) {
+  const [n, setN] = useState(0);
+  const ref = useRef(null);
+  const done = useRef(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !done.current) {
+        done.current = true;
+        const num = parseFloat(val);
+        let i = 0; const steps = 50;
+        const t = setInterval(() => {
+          i++;
+          setN(Math.round((num / steps) * i * 10) / 10);
+          if (i >= steps) clearInterval(t);
+        }, 25);
+      }
+    });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, [val]);
+  return <span ref={ref}>{n}</span>;
+}
+
+const TABS = [
+  { id: "hub", label: "Notre engagement" },
+  { id: "equipe", label: "👥 Notre Équipe" },
+  { id: "communaute", label: "🌍 Notre Communauté" },
+  { id: "environnement", label: "🌱 Notre Environnement" },
+];
+
+function Nav({ cur, set }) {
+  return (
+    <nav style={{ background: C.darkNavy, borderBottom: `2px solid ${C.gold}`, display: "flex", alignItems: "center", padding: "0 40px", position: "sticky", top: 0, zIndex: 100, flexWrap: "wrap" }}>
+      <div style={{ color: C.gold, fontFamily: "Playfair Display,Georgia,serif", fontSize: 13, fontWeight: 700, letterSpacing: 2, textTransform: "uppercase", marginRight: 36, padding: "14px 0", whiteSpace: "nowrap" }}>IC Bordeaux · RSE</div>
+      {TABS.map(t => (
+        <button key={t.id} onClick={() => set(t.id)} style={{ background: "none", border: "none", cursor: "pointer", padding: "18px 16px", fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 15, fontWeight: cur === t.id ? 700 : 400, color: cur === t.id ? C.gold : "rgba(255,255,255,0.7)", borderBottom: cur === t.id ? `3px solid ${C.gold}` : "3px solid transparent", transition: "all .2s" }}>{t.label}</button>
+      ))}
+    </nav>
+  );
+}
+
+const Tag = ({ color, children }) => (
+  <span style={{ background: color + "22", color, border: `1px solid ${color}44`, borderRadius: 20, padding: "3px 12px", fontSize: 12, fontFamily: "Cormorant Garamond,Georgia,serif", fontWeight: 700, display: "inline-block" }}>{children}</span>
+);
+
+const Div = ({ color = C.gold }) => <div style={{ width: 50, height: 2, background: color, marginBottom: 24 }} />;
+
+function KpiCard({ icon, val, unit, label, color, delay }) {
+  return (
+    <div style={{ flex: "1 1 180px", background: C.white, borderTop: `4px solid ${color}`, padding: "26px 18px 22px", textAlign: "center", boxShadow: "0 3px 20px rgba(0,0,0,.06)", animation: `fu .6s ease ${delay||0}s both` }}>
+      <div style={{ fontSize: 26, marginBottom: 8 }}>{icon}</div>
+      <div style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 34, fontWeight: 700, color, lineHeight: 1 }}>
+        <AnimNum val={val} />{unit}
+      </div>
+      <div style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color: C.muted, marginTop: 6, lineHeight: 1.45 }}>{label}</div>
+    </div>
+  );
+}
+
+function PageHdr({ tag, title, sub, bg }) {
+  return (
+    <div style={{ background: bg, padding: "80px 60px 72px", position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(ellipse at 75% 40%, rgba(201,169,110,.14) 0%, transparent 60%)", pointerEvents: "none" }} />
+      <div style={{ position: "relative", maxWidth: 800 }}>
+        {tag && <div style={{ marginBottom: 14 }}><Tag color={C.gold}>{tag}</Tag></div>}
+        <h1 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 44, fontWeight: 700, color: C.white, margin: "0 0 22px", lineHeight: 1.12 }}>{title}</h1>
+        <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 19, color: "rgba(255,255,255,.78)", lineHeight: 1.75, margin: 0, maxWidth: 660 }}>{sub}</p>
+      </div>
+    </div>
+  );
+}
+
+function ThemCard({ title, resp, approach, fmt, kpis, obj, color }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ background: C.warmGray, borderTop: `4px solid ${color}`, borderRadius: 2, padding: "26px 26px 20px", boxShadow: "0 2px 12px rgba(0,0,0,.05)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
+        <div style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 17, fontWeight: 700, color: C.navy }}>{title}</div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <Tag color={color}>{approach}</Tag>
+          {resp && <Tag color={C.muted}>Resp. {resp}</Tag>}
+        </div>
+      </div>
+      {fmt && <div style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color: C.muted, fontStyle: "italic", marginBottom: 12 }}>Format : {fmt}</div>}
+      <ul style={{ margin: "0 0 14px", paddingLeft: 18 }}>
+        {kpis.slice(0, open ? kpis.length : 4).map((k, i) => (
+          <li key={i} style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 14, color: C.mid, marginBottom: 5, lineHeight: 1.55 }}>{k}</li>
+        ))}
+      </ul>
+      {kpis.length > 4 && (
+        <button onClick={() => setOpen(!open)} style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color, padding: 0, marginBottom: 12 }}>
+          {open ? "▲ Voir moins" : `▼ +${kpis.length - 4} actions`}
+        </button>
+      )}
+      {obj && (
+        <div style={{ background: color + "15", borderLeft: `3px solid ${color}`, padding: "8px 14px" }}>
+          <span style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color, fontWeight: 700 }}>🎯 Objectif : </span>
+          <span style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color: C.mid }}>{obj}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ══════════════ HUB ══════════════
+function Hub({ set }) {
+  const axes = [
+    { id: "equipe", icon: "👥", title: "Notre Équipe", color: C.blue, tag: "Axe 1", desc: "126 collaborateurs. Notre première responsabilité.", subs: ["QVT & Bien-être", "Santé au travail", "Formation & carrière", "Avantages & conditions"] },
+    { id: "communaute", icon: "🌍", title: "Notre Communauté", color: C.teal, tag: "Axe 2", desc: "Bordeaux est notre territoire. Nous nous engageons pour lui.", subs: ["Dons & solidarité", "Inclusion & égalité", "Actions caritatives", "Tissu économique local"] },
+    { id: "environnement", icon: "🌱", title: "Notre Environnement", color: C.green, tag: "Axe 3", desc: "Monument historique et acteur de la transition.", subs: ["Décarbonation", "Gastronomie durable", "Circularité & déchets", "Eau, biodiversité & politique env."] },
+  ];
+  return (
+    <div>
+      {/* Hero */}
+      <div style={{ background: C.darkNavy, padding: "100px 60px 90px", position: "relative", overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(ellipse at 68% 38%, rgba(201,169,110,.16) 0%, transparent 55%)", pointerEvents: "none" }} />
+        <div style={{ position: "relative", maxWidth: 860 }}>
+          <div style={{ color: C.gold, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 28 }}>InterContinental Bordeaux – Le Grand Hôtel</div>
+          <h1 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 52, fontWeight: 700, color: C.white, margin: "0 0 26px", lineHeight: 1.1 }}>Le Grand Hôtel<br /><span style={{ color: C.gold }}>s'engage pour la planète</span></h1>
+          <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 20, color: "rgba(255,255,255,.76)", lineHeight: 1.75, maxWidth: 680, margin: "0 0 36px" }}>Notre vision éthique envers nos collaborateurs et notre communauté, ainsi qu'une responsabilité vis-à-vis des écosystèmes dont nous dépendons, nous portent pour être pionniers dans nos pratiques et ouvrir des voies.</p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            {["Clef Verte", "IHG Green Engage", "126 collaborateurs", "3 axes d'engagement", "CODIR Oct. 2025"].map(t => <Tag key={t} color={C.gold}>{t}</Tag>)}
+          </div>
+        </div>
+      </div>
+
+      {/* KPIs */}
+      <div style={{ background: C.warmGray, padding: "52px 60px" }}>
+        <div style={{ textAlign: "center", marginBottom: 36 }}>
+          <div style={{ color: C.gold, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 8 }}>Notre impact en chiffres</div>
+          <h2 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 30, color: C.navy }}>Les engagements mesurés</h2>
+        </div>
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+          <KpiCard icon="❤️" val="76" unit="%" label="Collaborateurs engagés — CHB 2024 (objectif 78% en 2026)" color={C.blue} delay={0} />
+          <KpiCard icon="🌿" val="99" unit="/120" label="Critères Clef Verte validés en 2024" color={C.green} delay={.1} />
+          <KpiCard icon="🥗" val="50" unit="%" label="Produits Nouvelle-Aquitaine en restauration (obj. 2025)" color={C.teal} delay={.2} />
+          <KpiCard icon="⚡" val="9" unit="%" label="Réduction énergie & eau visée vs. 2019 (fin 2025)" color={C.gold} delay={.3} />
+        </div>
+      </div>
+
+      {/* 3 Axes */}
+      <div style={{ padding: "68px 60px", background: C.white }}>
+        <div style={{ marginBottom: 44 }}>
+          <div style={{ color: C.gold, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 8 }}>Notre stratégie RSE</div>
+          <Div />
+          <h2 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 34, color: C.navy, marginBottom: 14 }}>3 axes d'engagement</h2>
+          <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 17, color: C.muted, maxWidth: 640, lineHeight: 1.7 }}>Co-construits avec nos équipes lors du CODIR du 14 octobre 2025, pilotés par le Comité Green Engage.</p>
+        </div>
+        <div style={{ display: "flex", gap: 22, flexWrap: "wrap" }}>
+          {axes.map(a => <AxeCard key={a.id} a={a} set={set} />)}
+        </div>
+      </div>
+
+      {/* Comité Green Engage */}
+      <div style={{ background: C.darkNavy, padding: "60px 60px" }}>
+        <div style={{ display: "flex", gap: 56, flexWrap: "wrap", alignItems: "flex-start" }}>
+          <div style={{ flex: "1 1 380px" }}>
+            <div style={{ color: C.gold, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 14 }}>Gouvernance RSE</div>
+            <h2 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 32, color: C.white, marginBottom: 18 }}>Le Comité Green Engage</h2>
+            <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 17, color: "rgba(255,255,255,.72)", lineHeight: 1.75, marginBottom: 28 }}>Piloté par Sarah Hedgar, le Comité réunit les capitaines de chaque thématique. Il structure le pilotage, valorise les actions et suscite l'engagement des équipes volontaires.</p>
+            <button style={{ background: "none", border: `1px solid ${C.gold}`, color: C.gold, padding: "12px 26px", fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 14, letterSpacing: 2, textTransform: "uppercase", cursor: "pointer" }}>📄 Rapport RSE annuel</button>
+          </div>
+          <div style={{ flex: "1 1 300px", display: "flex", gap: 12, flexWrap: "wrap" }}>
+            {[{ role: "RH & QVCT", name: "Sarah" }, { role: "Communauté & Dons", name: "Anthony" }, { role: "Énergie & Décarb.", name: "Aimed" }, { role: "Gastronomie durable", name: "Sébastien" }, { role: "Eau & Biodiversité", name: "Jessica" }, { role: "Achats & Déchets", name: "Simon / Johann" }].map(c => (
+              <div key={c.name} style={{ background: "rgba(255,255,255,.07)", border: "1px solid rgba(201,169,110,.2)", borderRadius: 2, padding: "12px 14px", flex: "1 1 140px" }}>
+                <div style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 15, color: C.gold }}>{c.name}</div>
+                <div style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, color: "rgba(255,255,255,.5)", marginTop: 4 }}>{c.role}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Citation */}
+      <div style={{ background: C.white, padding: "64px 60px" }}>
+        <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
+          <div style={{ width: 40, height: 2, background: C.gold, margin: "0 auto 28px" }} />
+          <blockquote style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 21, fontStyle: "italic", color: C.navy, lineHeight: 1.7, marginBottom: 22 }}>« Dans le secteur de l'hôtellerie haut-de-gamme, la RSE ne constitue plus un simple élément de communication mais un véritable levier de différenciation stratégique. »</blockquote>
+          <div style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color: C.gold, letterSpacing: 2, textTransform: "uppercase" }}>— Stratégie RSE 2025, InterContinental Bordeaux</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AxeCard({ a, set }) {
+  const [hov, setHov] = useState(false);
+  return (
+    <div onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)} onClick={() => set(a.id)}
+      style={{ flex: "1 1 260px", background: hov ? a.color : C.white, border: `1px solid ${a.color}33`, borderTop: `5px solid ${a.color}`, borderRadius: 2, padding: "32px 26px 28px", cursor: "pointer", transition: "all .3s", boxShadow: hov ? `0 8px 36px ${a.color}33` : "0 2px 10px rgba(0,0,0,.05)" }}>
+      <div style={{ fontSize: 34, marginBottom: 14 }}>{a.icon}</div>
+      <Tag color={hov ? "rgba(255,255,255,.8)" : a.color}>{a.tag}</Tag>
+      <div style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 20, fontWeight: 700, color: hov ? C.white : a.color, margin: "14px 0 10px" }}>{a.title}</div>
+      <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 15, color: hov ? "rgba(255,255,255,.8)" : C.muted, marginBottom: 18, lineHeight: 1.55 }}>{a.desc}</p>
+      <ul style={{ paddingLeft: 16 }}>
+        {a.subs.map(s => <li key={s} style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 14, color: hov ? "rgba(255,255,255,.75)" : C.muted, marginBottom: 5 }}>{s}</li>)}
+      </ul>
+      <div style={{ marginTop: 20, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 13, color: hov ? "rgba(255,255,255,.7)" : a.color, letterSpacing: 1, textTransform: "uppercase" }}>Découvrir →</div>
+    </div>
+  );
+}
+
+// ══════════════ ÉQUIPE ══════════════
+function Equipe() {
+  const themes = [
+    { title: "QVT & Bien-être", resp: "Sarah", approach: "Storytelling", fmt: "Témoignages vidéo collaborateurs, portraits", color: C.blue,
+      kpis: ["Score CHB 2024 : 76% d'engagement (objectif 78% en 2026)", "« Cet hôtel veille activement au bien-être de ses employés » : 71% en 2024 → objectif 73% en 2026", "Accord QVCT en cours de signature (deadline déc. 2025) : équilibre vie pro/perso, affichage anticipé des plannings, semaine de 4 jours en basse saison, politique de parentalité", "Service Week : 12 activités en 2025 (vs. 9 en 2024) — Sorties annuelles par service", "Coiffeur & ostéopathe sur site — Restauration disponible 24h/24", "Celebrate Service Week (juin) — Staff Party annuelle", "Indicateurs à suivre : ancienneté, turnover, absentéisme, accidents du travail, taux de participation"],
+      obj: "78% collaborateurs engagés en 2026 — 73% de réponses positives à la question bien-être en 2026" },
+    { title: "Santé au travail", resp: "Sarah", approach: "Storytelling", fmt: "Témoignages", color: C.blue,
+      kpis: ["Séances d'ostéopathie sur site (prise en charge mutuelle) > nombre de participants", "Téléservice médical via la mutuelle : 2 sessions d'information collaborateurs prévues", "Lève-lits installés dans tous les étages — réduction de la pénibilité", "Webinaires thématiques santé (1 par an) > nombre de participants", "2 actions ergonomie de poste par an", "Référents harcèlement nommés", "Formations gestes et postures"],
+      obj: null },
+    { title: "Formation & Gestion de carrière", resp: "Sarah", approach: "Storytelling + données", fmt: "Indicateurs + témoignages", color: "#1565C0",
+      kpis: ["Plan de formation 2025 > nb d'heures de formation / collaborateur / an", "Accord GEPP (signature prévue décembre 2025)", "Formations middle management > nombre d'heures ou d'employés formés", "Onboarding/Offboarding structuré > % des employés ayant participé", "Cross-trainings entre services", "Mentoring interne"],
+      obj: null },
+    { title: "Avantages & Conditions", resp: "Sarah", approach: "Données", fmt: "Liste structurée des avantages clés", color: C.teal,
+      kpis: ["Index égalité F/H : 72% en 2024 → objectif 75% en 2026", "« Ma performance a un impact sur ma rémunération » : 60% en 2024 → objectif 71% en 2026", "« Les technologies à ma disposition me permettent d'être aussi productif » : 60% → objectif 65% en 2026", "Mutuelle 64% — Transports 60% — Indemnité repas doublée", "Tarifs IHG (18 marques) — Spa Guerlain -20% — Le Bordeaux -50%", "Vestiaires : CHB 2024 69% → objectif 72% en 2026", "PEE-PERCO — Intéressement — Primes ancienneté, cooptation, meilleur employé"],
+      obj: "Index F/H 75% en 2026 — Vestiaires 72% CHB — 71% rémunération — 65% technologies" },
+  ];
+  return (
+    <div>
+      <PageHdr tag="Axe 1 · Notre Équipe" title="126 collaborateurs. Notre première responsabilité." sub="L'équilibre vie professionnelle/vie personnelle est la priorité n°1 exprimée par nos collaborateurs. Leur épanouissement est notre premier engagement RSE et un levier puissant d'attractivité de la marque employeur." bg={C.navy} />
+      <div style={{ background: C.lightBlue, padding: "46px 60px" }}>
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+          <KpiCard icon="❤️" val="76" unit="%" label="Engagement collaborateurs — CHB 2024" color={C.blue} delay={0} />
+          <KpiCard icon="😊" val="71" unit="%" label="« Cet hôtel veille au bien-être » — CHB 2024" color={C.blue} delay={.1} />
+          <KpiCard icon="⚖️" val="72" unit="%" label="Index Égalité F/H 2024 — objectif 75% en 2026" color={C.teal} delay={.2} />
+          <KpiCard icon="🛏️" val="100" unit="%" label="Lits équipés de lève-lits (réduction pénibilité)" color={C.navy} delay={.3} />
+        </div>
+      </div>
+      <div style={{ padding: "56px 60px 40px", background: C.white }}>
+        <div style={{ display: "flex", gap: 52, alignItems: "flex-start", flexWrap: "wrap" }}>
+          <div style={{ flex: "1 1 380px" }}>
+            <div style={{ color: C.blue, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 8 }}>Focus 2025</div>
+            <Div color={C.blue} />
+            <h2 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 28, color: C.navy, marginBottom: 18 }}>L'Accord QVCT — signature décembre 2025</h2>
+            <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 17, color: C.muted, lineHeight: 1.8 }}>L'équilibre vie pro/perso ressort en priorité absolue du questionnaire interne. L'accord QVCT formalise cet engagement contractuellement pour l'ensemble des 126 collaborateurs.</p>
+          </div>
+          <div style={{ flex: "1 1 300px", background: C.warmGray, borderLeft: `4px solid ${C.blue}`, padding: "24px 28px" }}>
+            <div style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 16, color: C.navy, marginBottom: 14, fontStyle: "italic" }}>Ce que l'accord prévoit</div>
+            {["Affichage anticipé des plannings", "Semaine de 4 jours en basse saison", "Politique de parentalité renforcée", "Équilibre vie pro/perso garanti contractuellement"].map(it => (
+              <div key={it} style={{ display: "flex", gap: 10, marginBottom: 10 }}>
+                <span style={{ color: C.blue }}>→</span>
+                <span style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 15, color: C.mid, lineHeight: 1.5 }}>{it}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div style={{ padding: "12px 60px 60px", background: C.white }}>
+        <h3 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 24, color: C.navy, marginBottom: 24 }}>Les 4 thématiques</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22 }}>
+          {themes.map(t => <ThemCard key={t.title} {...t} />)}
+        </div>
+      </div>
+      <div style={{ background: C.warmGray, padding: "44px 60px" }}>
+        <div style={{ background: C.white, borderLeft: `4px solid ${C.blue}`, padding: "18px 22px" }}>
+          <span style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 15, color: C.blue, fontWeight: 700 }}>Approche éditoriale : </span>
+          <span style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 15, color: C.mid }}>Storytelling prioritaire — nommer les collaborateurs et montrer leur quotidien humanise l'engagement social bien plus qu'un pourcentage de turnover. Les données (CHB, index F/H) viennent confirmer sans remplacer le récit humain.</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════ COMMUNAUTÉ ══════════════
+function Communaute() {
+  const themes = [
+    { title: "Dons & Solidarité", resp: "Anthony & Sarah", approach: "Storytelling", fmt: "Témoignages, vidéos, quelques chiffres marquants", color: C.teal,
+      kpis: ["Giving for Good (IHG, 1 semaine/an) : Delivred + Un Espoir Solidaire (boxes alimentaires étudiants + maraudes)", "Le Chaînon Manquant : dons alimentaires en kg à des personnes vulnérables", "Collecte de bouchons de liège — Agir Cancer Gironde (fonds pour l'Institut Bergonié)", "Collecte de fonds Institut Bergonié : 500€ levés en 2024, objectif 600€ en 2025", "Dons Croix Rouge réguliers (stylos, crayons...) > valeur financière", "Actions Noël"],
+      obj: "Collecte de fonds de 600€ pour l'Institut Bergonié en 2025" },
+    { title: "Inclusion & Égalité", resp: "Sarah & Anthony", approach: "Storytelling", fmt: "Témoignages", color: C.blue,
+      kpis: ["Duoday : personnes en situation de handicap jumelées avec des professionnels bénévoles", "AIMETH : partenariat avec des personnes en situation de handicap", "Accueil de stagiaires « Des Étoiles et des Femmes » (femmes éloignées de l'emploi)", "60000 Rebonds : programme de 2nde chance pour personnes en liquidation judiciaire", "⇒ Nombre de personnes touchées par ces actions"],
+      obj: null },
+    { title: "Actions caritatives", resp: "Anthony & Sarah", approach: "Données", fmt: "Compteur en temps réel, call-to-action", color: "#C2185B",
+      kpis: ["Don du sang EFS : Journée Mondiale accueillie à l'hôtel le 14/06 > nombre de dons récoltés", "Octobre Rose : produit éphémère + Challenge Ruban Rose > fonds récoltés / nb employés / nb kits", "Movember : produit éphémère > valeur des fonds récoltés", "Dans le Noir Spa : massages pour clients internes > nombre de bénéficiaires", "La Bordelaise (Syndrome de Dravet) > nombre de collaboratrices", "TR21 Aquitaine : cocktail dînatoire avec 4 apprentis porteurs de trisomie 21", "1 jour par salarié rémunéré pour action caritative > % de salariés l'ayant pris", "Action caritative en dehors des heures de travail > nb collaborateurs ou nb d'heures"],
+      obj: "174 donneurs au don du sang — 500€ / 20 collaborateurs / 50 kits de dépistage pour Octobre Rose" },
+    { title: "Tissu économique & local", resp: "Anthony", approach: "Données + storytelling", fmt: "Carte interactive des partenaires", color: C.green,
+      kpis: ["Institutions culturelles et sportives : Opéra de Bordeaux, CAPC, Cité du Vin, Primrose > nb partenariats et nb actions", "Clubs d'entreprises : Club Entreprises Bordeaux, DCF, MEDEF, BCB, CHBM > nb adhésions", "Partenariats entrepreneurs : Bacchus Business Club, Cercle Abadie, BABC, UBB Business Club, Les Officieuses, Lions Club > nb soutiens"],
+      obj: "20 partenariats/an institutions culturelles — 5 adhésions clubs — 20 soutiens entrepreneurs/an" },
+  ];
+  const calendar = [
+    { icon: "🩸", label: "Don du sang EFS", date: "14 juin", col: C.teal },
+    { icon: "🎗️", label: "Octobre Rose", date: "Novembre", col: "#C2185B" },
+    { icon: "🟣", label: "Movember", date: "Décembre", col: "#6A1B9A" },
+    { icon: "🍽️", label: "Chaînon Manquant", date: "Toute l'année", col: C.teal },
+    { icon: "🍷", label: "Institut Bergonié", date: "Obj. 600€", col: C.green },
+    { icon: "♿", label: "Duoday / AIMETH", date: "Insertion prof.", col: C.blue },
+  ];
+  return (
+    <div>
+      <PageHdr tag="Axe 2 · Notre Communauté" title="Bordeaux est notre territoire. Nous nous engageons pour lui." sub="Jouer un rôle actif dans les communautés locales — culturelles, solidaires, économiques. Ce positionnement nous différencie de nos concurrents qui communiquent plus rarement avec autant de précision sur leur ancrage territorial." bg={C.teal} />
+      <div style={{ background: C.lightTeal, padding: "46px 60px" }}>
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+          <KpiCard icon="🎭" val="50" unit="+" label="Partenariats culturels visés/an (Opéra, CAPC, Cité du Vin, Primrose)" color={C.teal} delay={0} />
+          <KpiCard icon="💼" val="5" unit="" label="Adhésions clubs d'entreprises (objectif)" color={C.teal} delay={.1} />
+          <KpiCard icon="🤝" val="20" unit="" label="Soutiens clubs & entrepreneurs bordelais (objectif/an)" color={C.teal} delay={.2} />
+          <KpiCard icon="💰" val="600" unit="€" label="Objectif collecte Institut Bergonié 2025 (vs. 500€ en 2024)" color={C.green} delay={.3} />
+        </div>
+      </div>
+      <div style={{ padding: "60px 60px 48px", background: C.white }}>
+        <h3 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 24, color: C.navy, marginBottom: 24 }}>Les 4 thématiques</h3>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22 }}>
+          {themes.map(t => <ThemCard key={t.title} {...t} />)}
+        </div>
+      </div>
+      <div style={{ background: C.warmGray, padding: "52px 60px" }}>
+        <div style={{ marginBottom: 32 }}>
+          <div style={{ color: C.teal, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 8 }}>Calendrier 2025</div>
+          <h2 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 26, color: C.navy }}>Nos actions tout au long de l'année</h2>
+        </div>
+        <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+          {calendar.map(a => (
+            <div key={a.label} style={{ flex: "1 1 140px", background: C.white, borderTop: `3px solid ${a.col}`, padding: "18px 16px", boxShadow: "0 2px 10px rgba(0,0,0,.05)" }}>
+              <div style={{ fontSize: 26, marginBottom: 8 }}>{a.icon}</div>
+              <div style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 14, color: C.navy, marginBottom: 4 }}>{a.label}</div>
+              <div style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, color: C.muted }}>{a.date}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════ ENVIRONNEMENT ══════════════
+function Environnement() {
+  const themes = [
+    { title: "Décarbonation (Scope 1 & 2)", resp: "Aimed", approach: "Données", fmt: "Graphiques d'évolution", color: C.green,
+      kpis: ["Réduction consommation énergie — Green Engage > kWh/m²/an, L/jour/client", "Premier bilan carbone Scope 1, 2 et 3 pour 2025 > émissions tCO2e (publication mars 2026)", "Réduction des émissions > intensité carbone kgCO2e/chambre disponible", "Audit de performance énergétique Powesco (Clef Verte critère optionnel 35/36)", "Borne de recharge VE supplémentaire (2025) > nb voitures, kWh/utilisation", "Location de vélos électriques > nombre loués", "Système de récupération de chaleur", "Se fournir en énergies renouvelables > % utilisées", "Production d'énergie renouvelable (panneaux solaires) > % produit en interne"],
+      obj: "-9% consommation NRJ+eau vs. 2019 — panneaux solaires, récupération chaleur, énergie renouvelable pour 2026/2027 — neutralité carbone Scope 1 et 2" },
+    { title: "Gastronomie durable & engagée", resp: "Sébastien", approach: "Storytelling", fmt: "Portraits de partenaires, vidéos, témoignages", color: C.teal,
+      kpis: ["Too Good To Go (Brasserie pdj + Boudoir de Léa) > kg vendus", "Réduction du gaspillage alimentaire > mesure globale ou par composante", "Circuit court au Pressoir d'Argent > % de fournisseurs en circuit court", "Gastronomie locale (<200km/région) > % de produits locaux et de saison en F&B"],
+      obj: "50% produits Nouvelle-Aquitaine sur tous les points de vente — 30% fournisseurs circuit court au Pressoir — calculer le gaspillage alimentaire" },
+    { title: "Circularité / Recyclage / Déchets", resp: "Simon", approach: "Storytelling + données", fmt: "Vidéos de témoignages", color: C.blue,
+      kpis: ["Recyclage Brangeon : >30 types de déchets > % recyclés/non recyclés, poids total", "Ecomégots : cendriers fabriqués par un chantier d'insertion, collectés à vélo > kg recyclés", "Capsules Nespresso > kg recyclés", "Vaisselle des Chefs en vente (démarche circulaire) > nb d'articles vendus", "Cartes de visite recyclées et digitales > quantité recyclée", "0 emballage individuel nourriture (critère obligatoire Clef Verte)", "Réduction produits d'accueil usage unique > % de réduction vs. années précédentes", "Capteurs qualité d'air > nombre installés", "Remplacement film PVC alimentaire par produit recyclable français", "Achats ODD : 31,6% en 2025 → objectif 40% en 2027", "Produits d'entretien écolabellisés : 20% en 2025 → objectif 30% en 2027"],
+      obj: "5 items/catégorie sans emballage individuel en 2025 — 40% achats ODD en 2027 — 30% produits entretien éco en 2027 — cartes de visite 100% digitales en 2028" },
+    { title: "Eau, biodiversité & réduction de la pollution", resp: "Jessica", approach: "Données", fmt: "Chiffres eau/CO2 évités, vidéos/photos partenariats", color: "#00838F",
+      kpis: ["Indicateur eau : L/nuitée (en construction avec le Directeur Technique)", "Installation d'un récupérateur d'eau de pluie > quantité récupérée", "Politique de renouvellement du linge > eau et CO2 évités, durée de vie", "3 ruches partenaires Cap Ferret 🐝", "Reforestation 13 ha à Landiras (ONF, don 2022-2023)", "Végétalisation des cours intérieures — îlot de biodiversité", "Jardin aromatique rooftop (Variegata + Chefs) > utilisation des récoltes", "Mobilier/linge durable (bois FSC/PEFC, peintures écologiques, économie circulaire)", "Grooming engagé : uniformes écolabellisés ou à base de végétal", "Politique achats papier écolabellisé ou recyclé", "Espace de vente produits locaux/respectueux de l'environnement"],
+      obj: "1 action par an pour la vente de produits locaux/respectueux de l'environnement" },
+    { title: "Politique environnementale & sensibilisation", resp: "Anthony", approach: "Données", fmt: "Lien vers la charte RSE, photos/vidéos d'actions concrètes", color: C.gold,
+      kpis: ["« Cet hôtel agit de manière responsable » : 77% CHB 2024 → objectif 80% en 2026", "Charte RSE (évolution de la charte environnementale actuelle)", "Sensibilisation fournisseurs : 1 fois/an + tout nouveau fournisseur (Clef Verte n°106)", "IHG Energy Day — Earth Hour", "Critères Clef Verte : 99/120 en 2024", "Procédure achats responsables et traitement fournisseurs (Clef Verte n°107)", "Procédure d'obtention de l'étoile verte Michelin", "Sensibilisation clients aux mobilités douces (vélos, tram, VTC éco-responsable)"],
+      obj: "80% de réponses positives à « Cet hôtel agit de manière responsable » en 2026 — Étoile verte Michelin 2027" },
+  ];
+  return (
+    <div>
+      <PageHdr tag="Axe 3 · Notre Environnement" title="Monument historique et acteur de la transition." sub="Bien que cet axe soit le plus attendu du grand public, le placer en troisième position traduit une RSE mature : l'environnement est un engagement systémique qui ne peut exister sans des équipes engagées et un territoire soutenu." bg={C.darkGreen} />
+      <div style={{ background: C.lightGreen, padding: "46px 60px" }}>
+        <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+          <KpiCard icon="⚡" val="9" unit="%" label="Réduction NRJ + eau visée vs. 2019 (fin 2025)" color={C.green} delay={0} />
+          <KpiCard icon="🌿" val="99" unit="/120" label="Critères Clef Verte validés en 2024" color={C.green} delay={.1} />
+          <KpiCard icon="🥗" val="50" unit="%" label="Produits Nouvelle-Aquitaine en restauration (obj. 2025)" color={C.teal} delay={.2} />
+          <KpiCard icon="🛒" val="31.6" unit="%" label="Achats ODD en 2025 — objectif 40% en 2027" color={C.green} delay={.3} />
+        </div>
+      </div>
+      <div style={{ padding: "60px 60px 48px", background: C.white }}>
+        <h3 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 24, color: C.navy, marginBottom: 24 }}>Les 5 thématiques</h3>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          {themes.map(t => <ThemCard key={t.title} {...t} />)}
+        </div>
+      </div>
+      <div style={{ background: C.darkGreen, padding: "52px 60px" }}>
+        <div style={{ display: "flex", gap: 44, alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ fontSize: 72 }}>🐝</div>
+          <div style={{ flex: "1 1 400px" }}>
+            <div style={{ color: C.gold, fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, letterSpacing: 4, textTransform: "uppercase", marginBottom: 12 }}>Storytelling · Biodiversité</div>
+            <h3 style={{ fontFamily: "Playfair Display,Georgia,serif", fontSize: 26, color: C.white, marginBottom: 14 }}>De la ruche Cap Ferret à votre petit-déjeuner</h3>
+            <p style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 17, color: "rgba(255,255,255,.74)", lineHeight: 1.75 }}>Nos 3 ruches partenaires au Cap Ferret produisent le miel servi chaque matin à votre table. Du territoire girondin à votre assiette — un exemple concret de gastronomie durable et de soutien à la biodiversité locale.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════ APP ══════════════
+function App() {
+  const [cur, setCur] = useState("hub");
+  const prev = useRef("hub");
+  useEffect(() => {
+    if (cur !== prev.current) { window.scrollTo(0, 0); prev.current = cur; }
+  }, [cur]);
+
+  const pages = {
+    hub: <Hub set={setCur} />,
+    equipe: <Equipe />,
+    communaute: <Communaute />,
+    environnement: <Environnement />,
+  };
+
+  return (
+    <div style={{ minHeight: "100vh", background: C.warmGray }}>
+      <Nav cur={cur} set={setCur} />
+      <div style={{ background: C.warmGray, padding: "8px 60px", borderBottom: "1px solid #E0DAD0" }}>
+        <span style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, color: C.muted }}>
+          L'Hôtel &nbsp;›&nbsp; <span style={{ color: C.gold }}>Le Grand Hôtel s'engage pour la planète</span>
+          {cur !== "hub" && <span> &nbsp;›&nbsp; {TABS.find(t => t.id === cur)?.label.replace(/^[^\s]+ /, "")}</span>}
+        </span>
+      </div>
+      <div key={cur} className="anim">{pages[cur]}</div>
+      <footer style={{ background: C.darkNavy, padding: "32px 60px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 16, borderTop: `2px solid ${C.gold}` }}>
+        <div style={{ color: C.gold, fontFamily: "Playfair Display,Georgia,serif", fontSize: 15 }}>InterContinental Bordeaux – Le Grand Hôtel</div>
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+          {["Rapport RSE 2024", "Clef Verte", "IHG Green Engage", "Charte RSE", "Contact"].map(l => (
+            <span key={l} style={{ fontFamily: "Cormorant Garamond,Georgia,serif", fontSize: 12, color: "rgba(255,255,255,.45)", cursor: "pointer" }}>{l}</span>
+          ))}
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
